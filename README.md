@@ -1,51 +1,25 @@
-# 動画再生における既知の問題点
+# Music-Reactive LED Controller (Windows 11 + Raspberry Pi)
 
-本アプリでは音楽再生は安定しているが、**動画再生に関して以下の問題が確認されている**。
+Windows 11 PCで再生中の音楽をリアルタイムに解析し、ネットワーク経由で Raspberry Pi に接続された LED を音に合わせて制御するプロトタイプアプリケーションです。
 
----
-
-## 問題点一覧
-
-### 1. 再生中に動画をロードするとフリーズする
-
-* 再生中の `VLC MediaPlayer` インスタンスが残ったまま、新しい動画をロードしてしまう。
-* `tkinter.after` による進捗更新ループも複数走り、競合状態になりフリーズする。
-
-### 2. スライダー操作で位置変更が効かない場合がある
-
-* ユーザーがスライダーを動かしても、`update_movie_progress` が定期的に走り続けるため、設定した位置が即座に上書きされる。
-* その結果「スライダーを動かしても戻る」現象が発生する。
-
-### 3. 再生状態と更新ループの同期不整合
-
-* `self.video_player.playing` フラグと `MediaPlayer.is_playing()` の実際の状態がずれることがある。
-* その結果、再生ボタンや停止ボタンの表示が正しく切り替わらない場合がある。
-
-### 4. `set_position` メソッド未実装の問題
-
-* スライダーから動画位置を変更する際に `set_position` を呼んでいるが、`VideoPlayer` クラスに実装されていない。
-* 実際には `MediaPlayer.set_position(float)` を直接呼び出す必要がある。
+A prototype application that analyzes audio playing on a Windows 11 PC in real time and controls LEDs connected to a Raspberry Pi over the network in sync with the music.
 
 ---
 
-## 根本原因
+## 🎥 Demo Video (16 sec) / デモ動画（16秒）
 
-* **VLC MediaPlayer の状態管理**（インスタンスの切り替えや停止処理）が不十分。
-* **tkinter の after ループ** が動画ロードや再生状態と同期していない。
-* 音楽再生 (`pygame.mixer`) では問題ないが、動画再生 (`vlc.MediaPlayer`) では競合が発生しやすい。
+実機での動作の様子は以下のYouTubeショート動画（16秒）からご覧いただけます。  
+Watch the 16-second live hardware demo on YouTube Shorts:
 
----
+👉 **[Watch Demo Video on YouTube (16s)]([YouTubeのURL])**
 
-## 今後の改善ポイント（要検討）
-
-* 動画ロード前に **必ず再生中インスタンスを stop + release** してから新しい動画をロードする。
-* スライダー操作時は `update_movie_progress` のループを一時停止し、操作完了後に再開する。
-* `VideoPlayer` クラスに `set_position()` を実装し、UI 側から統一的に呼べるようにする。
-* after ジョブの ID を統一的に管理し、ロード時に確実にキャンセルする。
+*PC画面上の音声再生・解析と、Raspberry Pi側のLED発光がリアルタイムに連動している様子を記録した実機デモです。*  
+*Real-time synchronization between audio playback/analysis on Windows 11 and LED illumination on Raspberry Pi.*
 
 ---
 
-UV実行
-```terminal
-uv run <target python file>
-```
+## 🛠 System Overview / システム構成
+
+```text
+[Windows 11 PC]                          [Raspberry Pi]
+ Audio Playback & Real-time Analysis  ──▶  Network (UDP/Socket)  ──▶  GPIO / LED Control
