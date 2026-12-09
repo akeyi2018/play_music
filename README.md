@@ -11,7 +11,7 @@ A prototype application that analyzes audio playing on a Windows 11 PC in real t
 実機での動作の様子は以下のYouTubeショート動画（16秒）からご覧いただけます。  
 Watch the 16-second live hardware demo on YouTube Shorts:
 
-👉 **[Watch Demo Video on YouTube (16s)]([YouTubeのURL])**
+👉 **[Watch Demo Video on YouTube (16s)]([https://www.youtube.com/shorts/-3DT0dnSvtw])**
 
 *PC画面上の音声再生・解析と、Raspberry Pi側のLED発光がリアルタイムに連動している様子を記録した実機デモです。*  
 *Real-time synchronization between audio playback/analysis on Windows 11 and LED illumination on Raspberry Pi.*
